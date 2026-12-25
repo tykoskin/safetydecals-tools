@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sd-orange: #ff8200;
+  --color-sd-orange-hover: #e57300;
+  --color-sd-black: #111111;
+  --color-sd-slate: #1f2937;
+  --color-sd-gray: #f7f7f8;
+  --color-sd-border: #e5e7eb;
+  --color-sd-danger: #ce1126;
+  --color-sd-caution: #ffd100;
+  --color-sd-notice: #0072ce;
+  --color-sd-green: #00843d;
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-pacifico), cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background: #ff8200;
+  color: #111111;
+}
+
+.sd-focus:focus-visible {
+  outline: 2px solid #ff8200;
+  outline-offset: 2px;
+}
