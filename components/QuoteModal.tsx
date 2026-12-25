@@ -9,8 +9,8 @@ import type { CutStyle, MaterialId } from "@/lib/types";
 export function QuoteModal() {
   const { quoteOpen, closeQuote } = useUi();
   const [productSlug, setProductSlug] = useState(PRODUCTS[0].slug);
-  const [width, setWidth] = useState(5);
-  const [height, setHeight] = useState(7);
+  const [width, setWidth] = useState(7);
+  const [height, setHeight] = useState(5);
   const [quantity, setQuantity] = useState(100);
   const [material, setMaterial] = useState<MaterialId>("cast");
   const [cut, setCut] = useState<CutStyle>("rounded");

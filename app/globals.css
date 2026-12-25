@@ -7,9 +7,10 @@
   --color-sd-slate: #1f2937;
   --color-sd-gray: #f7f7f8;
   --color-sd-border: #e5e7eb;
-  --color-sd-danger: #d92d20;
-  --color-sd-caution: #facc15;
-  --color-sd-notice: #1d4ed8;
+  --color-sd-danger: #ce1126;
+  --color-sd-caution: #ffd100;
+  --color-sd-notice: #0072ce;
+  --color-sd-green: #00843d;
   --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
   --font-script: var(--font-pacifico), cursive;

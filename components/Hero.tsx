@@ -40,10 +40,10 @@ export function Hero() {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <DecalPreview kind="ansi-danger" className="shadow-sm" />
-          <DecalPreview kind="ansi-warning" className="shadow-sm" />
-          <DecalPreview kind="reflective" className="shadow-sm" widthIn={7} heightIn={5} />
-          <DecalPreview kind="hardhat" className="shadow-sm" widthIn={1} heightIn={1} />
+          <DecalPreview kind="ansi-danger" className="shadow-sm" widthIn={7} heightIn={5} />
+          <DecalPreview kind="ansi-warning" className="shadow-sm" widthIn={5} heightIn={3.5} />
+          <DecalPreview kind="reflective" className="shadow-sm" widthIn={10} heightIn={7} />
+          <DecalPreview kind="hardhat" className="shadow-sm" widthIn={7} heightIn={5} />
         </div>
       </div>
       <div className="border-y border-sd-border bg-sd-gray">

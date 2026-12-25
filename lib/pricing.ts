@@ -33,10 +33,10 @@ export const MATERIALS: {
 ];
 
 export const SIZE_PRESETS = [
-  { label: '3"×5"', width: 3, height: 5 },
-  { label: '5"×7"', width: 5, height: 7 },
-  { label: '7"×10"', width: 7, height: 10 },
-  { label: '10"×14"', width: 10, height: 14 },
+  { label: '5"×3.5"', width: 5, height: 3.5 },
+  { label: '7"×5"', width: 7, height: 5 },
+  { label: '10"×7"', width: 10, height: 7 },
+  { label: '14"×10"', width: 14, height: 10 },
 ] as const;
 
 export const QTY_TIERS = [10, 25, 50, 100, 250, 500] as const;

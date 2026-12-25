@@ -12,7 +12,16 @@ export type CutStyle = "die" | "kiss" | "square" | "rounded";
 
 export type FinishId = "gloss" | "matte" | "laminate" | "reflective" | "polycarbonate";
 
-export type AnsiSignal = "DANGER" | "WARNING" | "CAUTION" | "NOTICE";
+export type AnsiSignal = "DANGER" | "WARNING" | "CAUTION" | "NOTICE" | "SAFETY INSTRUCTIONS";
+
+export type PictogramId =
+  | "pinch"
+  | "voltage"
+  | "machinery"
+  | "hardhat"
+  | "hot"
+  | "forklift"
+  | "lockout";
 
 export type StudioMode = "ansi" | "custom";
 
@@ -83,6 +92,10 @@ export interface SavedDesign {
   signal: AnsiSignal;
   headline: string;
   body: string;
+  pictogram?: PictogramId;
+  consequence?: string;
+  avoidance?: string;
+  partNumber?: string;
   width: number;
   height: number;
   material: MaterialId;

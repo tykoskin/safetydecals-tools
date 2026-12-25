@@ -1,37 +1,61 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { AnsiDecal } from "@/components/AnsiDecal";
+import { PREVIEW_SPECS, type AnsiDecalSpec } from "@/lib/ansi-spec";
 import { useCart } from "@/lib/cart-context";
 import { useUi } from "@/lib/ui-context";
 import { calculatePrice, formatMoney } from "@/lib/pricing";
 
-const SAMPLE_ITEMS = [
+const SAMPLE_ITEMS: {
+  sku: string;
+  name: string;
+  qty: number;
+  width: number;
+  height: number;
+  material: "cast";
+  cut: "rounded" | "square";
+  spec?: AnsiDecalSpec;
+}[] = [
   {
-    sku: "OEM-DNG-357",
+    sku: "SD-104024",
     name: "Press DANGER pinch point",
     qty: 100,
-    width: 5,
-    height: 7,
-    material: "cast" as const,
-    cut: "rounded" as const,
+    width: 7,
+    height: 5,
+    material: "cast",
+    cut: "rounded",
+    spec: PREVIEW_SPECS["ansi-danger"],
   },
   {
-    sku: "OEM-WRN-3510",
+    sku: "SD-103017",
     name: "Hydraulic WARNING hot surface",
     qty: 250,
-    width: 3,
-    height: 5,
-    material: "cast" as const,
-    cut: "rounded" as const,
+    width: 5,
+    height: 3.5,
+    material: "cast",
+    cut: "rounded",
+    spec: PREVIEW_SPECS["ansi-warning"],
   },
   {
-    sku: "OEM-FLT-DOOR",
-    name: "Plant 4 door graphic kit",
-    qty: 12,
+    sku: "SD-102014",
+    name: "Plant CAUTION forklift traffic",
+    qty: 80,
     width: 10,
-    height: 14,
-    material: "cast" as const,
-    cut: "square" as const,
+    height: 7,
+    material: "cast",
+    cut: "rounded",
+    spec: PREVIEW_SPECS["ansi-caution"],
+  },
+  {
+    sku: "SD-101014",
+    name: "Cell NOTICE hard hat required",
+    qty: 60,
+    width: 7,
+    height: 5,
+    material: "cast",
+    cut: "rounded",
+    spec: PREVIEW_SPECS["ansi-notice"],
   },
 ];
 
@@ -96,12 +120,19 @@ export function CorporatePortals() {
                 });
                 return (
                   <li key={item.sku} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                    <div>
-                      <p className="text-sm font-semibold">{item.name}</p>
-                      <p className="text-xs text-slate-500">
-                        {item.sku} · {item.width}&quot; × {item.height}&quot; · last order {item.qty} pcs ·{" "}
-                        {formatMoney(quote.unitPrice)}/pc
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      {item.spec ? (
+                        <div className="h-16 w-24 shrink-0">
+                          <AnsiDecal spec={item.spec} widthIn={item.width} heightIn={item.height} />
+                        </div>
+                      ) : null}
+                      <div>
+                        <p className="text-sm font-semibold">{item.name}</p>
+                        <p className="text-xs text-slate-500">
+                          {item.sku} · {item.width}&quot; × {item.height}&quot; · last order {item.qty} pcs ·{" "}
+                          {formatMoney(quote.unitPrice)}/pc
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"

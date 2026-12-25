@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import type { AnsiSignal, PreviewKind } from "@/lib/types";
+import { AnsiDecal } from "@/components/AnsiDecal";
+import { PREVIEW_SPECS } from "@/lib/ansi-spec";
+import type { PreviewKind } from "@/lib/types";
 
 interface DecalPreviewProps {
   kind: PreviewKind;
@@ -11,107 +13,61 @@ interface DecalPreviewProps {
   rounded?: boolean;
 }
 
-function ansiPalette(signal: AnsiSignal) {
-  switch (signal) {
-    case "DANGER":
-      return { header: "#D92D20", headerText: "#FFFFFF", body: "#FFFFFF" };
-    case "WARNING":
-      return { header: "#FF8200", headerText: "#111111", body: "#FFFFFF" };
-    case "CAUTION":
-      return { header: "#FACC15", headerText: "#111111", body: "#FFFFFF" };
-    case "NOTICE":
-      return { header: "#1D4ED8", headerText: "#FFFFFF", body: "#FFFFFF" };
+function ansiSize(kind: PreviewKind, widthIn?: number, heightIn?: number) {
+  if (widthIn && heightIn) return { widthIn, heightIn };
+  switch (kind) {
+    case "ansi-danger":
+    case "ansi-notice":
+    case "loto":
+    case "hardhat":
+      return { widthIn: 7, heightIn: 5 };
+    case "ansi-warning":
+      return { widthIn: 5, heightIn: 3.5 };
+    case "ansi-caution":
+    case "reflective":
+    case "kit":
+      return { widthIn: 10, heightIn: 7 };
+    case "die-cut":
+    case "fleet":
+      return { widthIn: widthIn ?? 5, heightIn: heightIn ?? 5 };
     default: {
-      const exhaustive: never = signal;
+      const exhaustive: never = kind;
       return exhaustive;
     }
   }
-}
-
-function AnsiFace({
-  signal,
-  headline,
-  body,
-}: {
-  signal: AnsiSignal;
-  headline: string;
-  body: string;
-}) {
-  const palette = ansiPalette(signal);
-  return (
-    <svg viewBox="0 0 220 300" className="h-full w-full">
-      <rect x="4" y="4" width="212" height="292" rx="10" fill="#fff" stroke="#111" strokeWidth="4" />
-      <rect x="10" y="10" width="200" height="62" fill={palette.header} />
-      <polygon points="28,58 48,22 68,58" fill="#FACC15" stroke="#111" strokeWidth="2" />
-      <text x="48" y="50" textAnchor="middle" fontSize="18" fontWeight="800" fill="#111">
-        !
-      </text>
-      <text
-        x="128"
-        y="50"
-        textAnchor="middle"
-        fill={palette.headerText}
-        fontSize="26"
-        fontWeight="800"
-        fontFamily="Arial, sans-serif"
-      >
-        {signal}
-      </text>
-      <text
-        x="110"
-        y="120"
-        textAnchor="middle"
-        fill="#111"
-        fontSize="16"
-        fontWeight="800"
-        fontFamily="Arial, sans-serif"
-      >
-        {headline}
-      </text>
-      <text x="110" y="150" textAnchor="middle" fill="#374151" fontSize="11" fontFamily="Arial, sans-serif">
-        {body}
-      </text>
-      <rect x="28" y="175" width="164" height="8" rx="2" fill="#E5E7EB" />
-      <rect x="40" y="192" width="140" height="8" rx="2" fill="#E5E7EB" />
-      <rect x="52" y="209" width="116" height="8" rx="2" fill="#E5E7EB" />
-    </svg>
-  );
 }
 
 export function DecalPreview({
   kind,
   className = "",
   artworkUrl,
-  widthIn = 5,
-  heightIn = 7,
+  widthIn,
+  heightIn,
   materialSheen = "gloss",
-  rounded = true,
 }: DecalPreviewProps) {
-  const ratio = Math.max(0.35, Math.min(2.4, widthIn / heightIn));
+  const size = ansiSize(kind, widthIn, heightIn);
+  const ratio = Math.max(0.35, Math.min(2.4, size.widthIn / size.heightIn));
   const sheen =
     materialSheen === "matte"
       ? "from-white/10 to-transparent"
       : materialSheen === "reflective"
-        ? "from-white/50 via-transparent to-white/20"
+        ? "from-white/35 via-transparent to-white/15"
         : materialSheen === "polycarbonate"
-          ? "from-white/35 to-transparent"
+          ? "from-white/25 to-transparent"
           : materialSheen === "laminate"
-            ? "from-white/15 to-transparent"
-            : "from-white/40 to-transparent";
+            ? "from-white/10 to-transparent"
+            : "from-white/20 to-transparent";
 
   let face: ReactNode;
   switch (kind) {
     case "ansi-danger":
-      face = <AnsiFace signal="DANGER" headline="PINCH POINT" body="Keep hands clear" />;
-      break;
     case "ansi-warning":
-      face = <AnsiFace signal="WARNING" headline="HOT SURFACE" body="Do not touch" />;
-      break;
     case "ansi-caution":
-      face = <AnsiFace signal="CAUTION" headline="FORKLIFT TRAFFIC" body="Watch for trucks" />;
-      break;
     case "ansi-notice":
-      face = <AnsiFace signal="NOTICE" headline="PPE REQUIRED" body="Eye and ear protection" />;
+    case "loto":
+    case "reflective":
+    case "hardhat":
+      face = <AnsiDecal spec={PREVIEW_SPECS[kind]} widthIn={size.widthIn} heightIn={size.heightIn} />;
       break;
     case "die-cut":
       face = (
@@ -125,24 +81,6 @@ export function DecalPreview({
           <text x="110" y="132" textAnchor="middle" fill="#FF8200" fontSize="20" fontWeight="800">
             DECALS
           </text>
-        </svg>
-      );
-      break;
-    case "reflective":
-      face = (
-        <svg viewBox="0 0 240 180" className="h-full w-full">
-          <rect x="8" y="8" width="224" height="164" rx="8" fill="#F8FAFC" stroke="#111" strokeWidth="4" />
-          <rect x="18" y="18" width="204" height="36" fill="#FF8200" />
-          <text x="120" y="42" textAnchor="middle" fill="#111" fontSize="16" fontWeight="800">
-            UNIT 214
-          </text>
-          <text x="120" y="92" textAnchor="middle" fill="#111" fontSize="18" fontWeight="800">
-            STAY CLEAR
-          </text>
-          <text x="120" y="118" textAnchor="middle" fill="#4B5563" fontSize="12">
-            REFLECTIVE EQUIPMENT
-          </text>
-          <rect x="28" y="136" width="184" height="18" fill="#FACC15" />
         </svg>
       );
       break;
@@ -160,38 +98,15 @@ export function DecalPreview({
         </svg>
       );
       break;
-    case "hardhat":
-      face = (
-        <svg viewBox="0 0 220 180" className="h-full w-full">
-          <ellipse cx="110" cy="108" rx="78" ry="52" fill="#FACC15" stroke="#111" strokeWidth="4" />
-          <rect x="48" y="58" width="124" height="28" rx="8" fill="#F59E0B" />
-          <circle cx="78" cy="112" r="16" fill="#111" />
-          <circle cx="142" cy="112" r="16" fill="#FF8200" />
-          <text x="78" y="117" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800">
-            SD
-          </text>
-          <text x="142" y="117" textAnchor="middle" fill="#111" fontSize="9" fontWeight="800">
-            PPE
-          </text>
-        </svg>
-      );
-      break;
     case "kit":
       face = (
-        <svg viewBox="0 0 240 200" className="h-full w-full">
-          <rect x="12" y="18" width="100" height="74" rx="6" fill="#fff" stroke="#111" strokeWidth="3" />
-          <rect x="12" y="18" width="100" height="22" fill="#D92D20" />
-          <rect x="128" y="18" width="100" height="74" rx="6" fill="#fff" stroke="#111" strokeWidth="3" />
-          <rect x="128" y="18" width="100" height="22" fill="#FF8200" />
-          <rect x="12" y="108" width="100" height="74" rx="6" fill="#fff" stroke="#111" strokeWidth="3" />
-          <rect x="12" y="108" width="100" height="22" fill="#FACC15" />
-          <rect x="128" y="108" width="100" height="74" rx="6" fill="#fff" stroke="#111" strokeWidth="3" />
-          <rect x="128" y="108" width="100" height="22" fill="#1D4ED8" />
-        </svg>
+        <div className="grid h-full w-full grid-cols-2 gap-1 p-1">
+          <AnsiDecal spec={PREVIEW_SPECS["ansi-danger"]} widthIn={7} heightIn={5} />
+          <AnsiDecal spec={PREVIEW_SPECS["ansi-warning"]} widthIn={7} heightIn={5} />
+          <AnsiDecal spec={PREVIEW_SPECS["ansi-caution"]} widthIn={7} heightIn={5} />
+          <AnsiDecal spec={PREVIEW_SPECS["ansi-notice"]} widthIn={7} heightIn={5} />
+        </div>
       );
-      break;
-    case "loto":
-      face = <AnsiFace signal="DANGER" headline="LOCK OUT" body="Energy isolation point" />;
       break;
     default: {
       const exhaustive: never = kind;
@@ -199,16 +114,26 @@ export function DecalPreview({
     }
   }
 
+  const isAnsi =
+    kind === "ansi-danger" ||
+    kind === "ansi-warning" ||
+    kind === "ansi-caution" ||
+    kind === "ansi-notice" ||
+    kind === "loto" ||
+    kind === "reflective" ||
+    kind === "hardhat" ||
+    kind === "kit";
+
   return (
     <div
-      className={`relative overflow-hidden bg-sd-gray ${rounded ? "rounded-xl" : "rounded-sm"} ${className}`}
+      className={`relative overflow-hidden ${isAnsi ? "bg-white" : "bg-sd-gray"} ${className}`}
       style={{ aspectRatio: `${ratio}` }}
     >
       {artworkUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={artworkUrl} alt="Uploaded artwork preview" className="h-full w-full object-contain p-3" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center p-3">{face}</div>
+        <div className="flex h-full w-full items-center justify-center">{face}</div>
       )}
       <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${sheen}`} />
     </div>

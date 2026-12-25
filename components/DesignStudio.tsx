@@ -4,12 +4,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { useUi } from "@/lib/ui-context";
+import {
+  ANSI_SIGNALS,
+  PICTOGRAMS,
+  defaultMessage,
+  defaultPartNumber,
+  defaultPictogram,
+} from "@/lib/ansi-spec";
 import { MATERIALS, SIZE_PRESETS, calculatePrice, formatMoney } from "@/lib/pricing";
 import { drawStudio } from "@/lib/studio-draw";
-import type { AnsiSignal, MaterialId, SavedDesign, StudioMode } from "@/lib/types";
+import type { AnsiSignal, MaterialId, PictogramId, SavedDesign, StudioMode } from "@/lib/types";
 
 const STEPS = ["Step 1: Size & Material", "Step 2: ANSI Header, Logo & Text", "Step 3: Live Pricing & Order"] as const;
-const SIGNALS: AnsiSignal[] = ["DANGER", "WARNING", "CAUTION", "NOTICE"];
 const SAVE_KEY = "sd-saved-designs-v1";
 const ORDER_KEY = "sd-studio-order-v1";
 
@@ -21,18 +27,21 @@ export function DesignStudio() {
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<StudioMode>("ansi");
   const [signal, setSignal] = useState<AnsiSignal>("DANGER");
-  const [headline, setHeadline] = useState("PINCH POINT");
-  const [body, setBody] = useState("Keep hands clear of moving parts.\nLock out before servicing.");
-  const [width, setWidth] = useState(5);
-  const [height, setHeight] = useState(7);
+  const [pictogram, setPictogram] = useState<PictogramId>("pinch");
+  const [hazard, setHazard] = useState("PINCH POINT.");
+  const [consequence, setConsequence] = useState("Moving parts can crush or sever hands.");
+  const [avoidance, setAvoidance] = useState("Keep hands clear. Lock out and tag out power before servicing.");
+  const [partNumber, setPartNumber] = useState("SD-104001");
+  const [revision, setRevision] = useState("A");
+  const [width, setWidth] = useState(7);
+  const [height, setHeight] = useState(5);
   const [material, setMaterial] = useState<MaterialId>("cast");
   const [quantity, setQuantity] = useState(50);
-  const [cornerRadius, setCornerRadius] = useState(40);
-  const [showBorder, setShowBorder] = useState(true);
-  const [showWatermark, setShowWatermark] = useState(true);
+  const [cornerRadius, setCornerRadius] = useState(45);
+  const [showFooter, setShowFooter] = useState(true);
   const [logoScale, setLogoScale] = useState(0.7);
-  const [logoX, setLogoX] = useState(50);
-  const [logoY, setLogoY] = useState(10);
+  const [logoX, setLogoX] = useState(70);
+  const [logoY, setLogoY] = useState(8);
   const [logoDataUrl, setLogoDataUrl] = useState<string | undefined>();
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -58,13 +67,14 @@ export function DesignStudio() {
     drawStudio(canvas, {
       mode,
       signal,
-      headline,
-      body,
+      pictogram,
+      message: { hazard, consequence, avoidance },
+      partNumber,
+      revision,
       width,
       height,
       cornerRadius,
-      showBorder,
-      showWatermark,
+      showFooter,
       logo: logoImage,
       logoScale,
       logoX,
@@ -73,18 +83,40 @@ export function DesignStudio() {
   }, [
     mode,
     signal,
-    headline,
-    body,
+    pictogram,
+    hazard,
+    consequence,
+    avoidance,
+    partNumber,
+    revision,
     width,
     height,
     cornerRadius,
-    showBorder,
-    showWatermark,
+    showFooter,
     logoImage,
     logoScale,
     logoX,
     logoY,
   ]);
+
+  function applySignal(next: AnsiSignal) {
+    const nextPictogram = defaultPictogram(next);
+    const message = defaultMessage(next, nextPictogram);
+    setSignal(next);
+    setPictogram(nextPictogram);
+    setHazard(message.hazard);
+    setConsequence(message.consequence);
+    setAvoidance(message.avoidance);
+    setPartNumber(defaultPartNumber(next));
+  }
+
+  function applyPictogram(next: PictogramId) {
+    const message = defaultMessage(signal, next);
+    setPictogram(next);
+    setHazard(message.hazard);
+    setConsequence(message.consequence);
+    setAvoidance(message.avoidance);
+  }
 
   function proofDataUrl() {
     return canvasRef.current?.toDataURL("image/png") ?? "";
@@ -95,7 +127,7 @@ export function DesignStudio() {
     if (!url) return;
     const link = document.createElement("a");
     link.href = url;
-    link.download = `safetydecals-proof-${signal.toLowerCase()}.png`;
+    link.download = `safetydecals-proof-${signal.toLowerCase().replace(/\s+/g, "-")}.png`;
     link.click();
     setStatus("PNG proof downloaded.");
   }
@@ -106,14 +138,18 @@ export function DesignStudio() {
       savedAt: new Date().toISOString(),
       mode,
       signal,
-      headline,
-      body,
+      headline: hazard,
+      body: `${consequence} ${avoidance}`,
+      pictogram,
+      consequence,
+      avoidance,
+      partNumber,
       width,
       height,
       material,
       cornerRadius,
-      showBorder,
-      showWatermark,
+      showBorder: true,
+      showWatermark: showFooter,
       logoScale,
       logoX,
       logoY,
@@ -131,25 +167,25 @@ export function DesignStudio() {
       ORDER_KEY,
       JSON.stringify({
         name: mode === "ansi" ? `Custom ANSI ${signal} Decal` : "Custom Brand / Fleet Decal",
-        sku: mode === "ansi" ? `SD-STUDIO-${signal}` : "SD-STUDIO-CUSTOM",
+        sku: mode === "ansi" ? partNumber : "SD-STUDIO-CUSTOM",
         width,
         height,
         material,
         thumbnail,
-        notes: `${headline} — ${body}`,
+        notes: `${hazard} ${consequence} ${avoidance}`,
       }),
     );
     addItem({
       productSlug: "studio-custom",
       name: mode === "ansi" ? `Custom ANSI ${signal} Decal` : "Custom Brand / Fleet Decal",
-      sku: mode === "ansi" ? `SD-STUDIO-${signal}` : "SD-STUDIO-CUSTOM",
+      sku: mode === "ansi" ? partNumber : "SD-STUDIO-CUSTOM",
       width,
       height,
       quantity,
       material,
       cut: "rounded",
       thumbnail,
-      notes: headline,
+      notes: hazard,
     });
     openCart();
     router.push("/configure/studio-custom");
@@ -189,14 +225,14 @@ export function DesignStudio() {
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
-        <div className="rounded-2xl border border-sd-border bg-sd-gray p-4">
+        <div className="rounded-2xl border border-sd-border bg-white p-4">
           <canvas ref={canvasRef} className="mx-auto max-h-[560px] w-full object-contain" />
         </div>
 
         <div className="space-y-5">
           {step === 0 ? (
             <>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setMode("ansi")}
@@ -229,7 +265,7 @@ export function DesignStudio() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="text-xs font-semibold">
-                  Width (in)
+                  Custom width (in)
                   <input
                     type="number"
                     value={width}
@@ -240,7 +276,7 @@ export function DesignStudio() {
                   />
                 </label>
                 <label className="text-xs font-semibold">
-                  Height (in)
+                  Custom height (in)
                   <input
                     type="number"
                     value={height}
@@ -268,26 +304,46 @@ export function DesignStudio() {
           {step === 1 ? (
             <>
               {mode === "ansi" ? (
-                <div className="grid grid-cols-2 gap-2">
-                  {SIGNALS.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setSignal(item)}
-                      className={`rounded-lg px-3 py-2 text-sm font-bold ${
-                        item === "DANGER"
-                          ? "bg-sd-danger text-white"
-                          : item === "WARNING"
-                            ? "bg-sd-orange text-sd-black"
-                            : item === "CAUTION"
-                              ? "bg-sd-caution text-sd-black"
-                              : "bg-sd-notice text-white"
-                      } ${signal === item ? "ring-2 ring-sd-black" : ""}`}
+                <>
+                  <div className="grid grid-cols-2 gap-2">
+                    {ANSI_SIGNALS.map((item) => (
+                      <button
+                        key={item.signal}
+                        type="button"
+                        onClick={() => applySignal(item.signal)}
+                        className={`rounded-lg px-3 py-2 text-sm font-bold ${
+                          item.signal === "DANGER"
+                            ? "bg-sd-danger text-white"
+                            : item.signal === "WARNING"
+                              ? "bg-sd-orange text-sd-black"
+                              : item.signal === "CAUTION"
+                                ? "bg-sd-caution text-sd-black"
+                                : item.signal === "NOTICE"
+                                  ? "bg-sd-notice italic text-white"
+                                  : item.signal === "SAFETY INSTRUCTIONS"
+                                    ? "bg-sd-green text-white"
+                                    : ""
+                        } ${signal === item.signal ? "ring-2 ring-sd-black" : ""}`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="block text-sm font-semibold">
+                    Pictogram
+                    <select
+                      value={pictogram}
+                      onChange={(event) => applyPictogram(event.target.value as PictogramId)}
+                      className="mt-1 w-full rounded-lg border px-3 py-2 font-normal"
                     >
-                      {item}
-                    </button>
-                  ))}
-                </div>
+                      {PICTOGRAMS.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
               ) : null}
               <label className="block text-sm font-semibold">
                 Upload logo / image
@@ -333,19 +389,28 @@ export function DesignStudio() {
                 />
               </label>
               <label className="block text-sm font-semibold">
-                Headline
+                Hazard
                 <input
-                  value={headline}
-                  onChange={(event) => setHeadline(event.target.value)}
+                  value={hazard}
+                  onChange={(event) => setHazard(event.target.value)}
                   className="mt-1 w-full rounded-lg border px-3 py-2 font-normal"
                 />
               </label>
               <label className="block text-sm font-semibold">
-                Body text
+                Consequence
                 <textarea
-                  value={body}
-                  onChange={(event) => setBody(event.target.value)}
-                  rows={4}
+                  value={consequence}
+                  onChange={(event) => setConsequence(event.target.value)}
+                  rows={2}
+                  className="mt-1 w-full rounded-lg border px-3 py-2 font-normal"
+                />
+              </label>
+              <label className="block text-sm font-semibold">
+                Avoidance
+                <textarea
+                  value={avoidance}
+                  onChange={(event) => setAvoidance(event.target.value)}
+                  rows={2}
                   className="mt-1 w-full rounded-lg border px-3 py-2 font-normal"
                 />
               </label>
@@ -364,20 +429,29 @@ export function DesignStudio() {
                 <input
                   type="checkbox"
                   className="h-5 w-5"
-                  checked={showBorder}
-                  onChange={(event) => setShowBorder(event.target.checked)}
+                  checked={showFooter}
+                  onChange={(event) => setShowFooter(event.target.checked)}
                 />
-                Border
+                SafetyDecals footer
               </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="h-5 w-5"
-                  checked={showWatermark}
-                  onChange={(event) => setShowWatermark(event.target.checked)}
-                />
-                Subtle www.safetydecals.com corner mark
-              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-xs font-semibold">
+                  Part number
+                  <input
+                    value={partNumber}
+                    onChange={(event) => setPartNumber(event.target.value)}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 font-normal"
+                  />
+                </label>
+                <label className="text-xs font-semibold">
+                  Revision
+                  <input
+                    value={revision}
+                    onChange={(event) => setRevision(event.target.value)}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 font-normal"
+                  />
+                </label>
+              </div>
             </>
           ) : null}
 
